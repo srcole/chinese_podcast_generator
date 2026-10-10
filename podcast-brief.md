@@ -91,9 +91,16 @@ Amendments, then the defaults below. If amendments conflict, use the later entry
 > Follow podcast-brief.md, but aim for 10 minutes of Chinese narration and cover
 > China and business only.
 
+> Write a podcast for news about USA or China from the past week using the podcast-brief.md
+
+> Write a podcast for news about business and tech from the past week using the podcast-brief.md
+
+> Write a podcast that covers news in AI or neuroscience from the past week using the podcast-brief.md
+
 ## Amendments
 
 Add suggestions or preference changes below as bullets. They apply to future
 podcasts and override conflicting defaults above; later entries take precedence
 over earlier ones. No need to repeat them in each request. Keep amendments out of
 the spoken script itself.
+- each line should only be 2 sentences at most. 1 sentence would be better if it is not an easy sentence.
