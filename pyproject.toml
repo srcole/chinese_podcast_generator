@@ -7,7 +7,7 @@ name = "chinese-podcast-generator"
 version = "0.1.0"
 description = "Generate bilingual study podcasts from a folder of transcripts and vocabulary"
 requires-python = ">=3.11"
-dependencies = ["edge-tts>=7.2.0,<8"]
+dependencies = ["edge-tts>=7.3.1,<8"]
 
 [project.optional-dependencies]
 video = ["Pillow>=10,<13"]
