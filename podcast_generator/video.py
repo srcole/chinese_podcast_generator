@@ -39,6 +39,19 @@ def read_blocks(folder, config, pinyin=None):
     return [Block(*parts) for parts in zip(chinese, english, romanised)]
 
 
+def read_premade_blocks(path):
+    """Read a premade script with Chinese, pinyin, and English sections."""
+    sections = [part for part in re.split(r'\n\s*\n', path.read_text(encoding='utf-8-sig').strip()) if part.strip()]
+    if len(sections) != 3:
+        raise ValueError(f'{path}: expected three blank-line-separated sections (Chinese, pinyin, English); '
+                         f'found {len(sections)}')
+    lines = [[line.strip() for line in section.splitlines() if line.strip()] for section in sections]
+    if not (len(lines[0]) == len(lines[1]) == len(lines[2])):
+        raise ValueError(f'{path}: Chinese, pinyin, and English line counts must match; '
+                         f'found {len(lines[0])}, {len(lines[1])}, and {len(lines[2])}')
+    return [Block(chinese, english, pinyin) for chinese, pinyin, english in zip(*lines)]
+
+
 def highlight_mask(text, terms):
     """Leftmost, longest literal match; preserve repeats and punctuation."""
     terms = sorted(set(terms), key=lambda term: (-len(term), term))
@@ -106,15 +119,12 @@ def layout(block, font_path):
 
 
 def render_card(block, terms, font_path, index, total, destination):
-    from PIL import Image, ImageDraw, ImageFont
+    from PIL import Image, ImageDraw
     groups = layout(block, font_path)
     image = Image.new('RGB', (1920, 1080), '#101827')
     draw = ImageDraw.Draw(image)
-    small = ImageFont.truetype(font_path, 24)
-    draw.text((96, 35), f'{index} / {total}     中文 · Chinese', font=small, fill='#9ac5f5')
-    draw.line((96, 83, 1824, 83), fill='#33435b', width=2)
     mask = highlight_mask(block.chinese, terms)
-    y = 114
+    y = 540 - sum(len(lines) * spacing + 36 for _, lines, spacing, _ in groups) // 2
     for group_index, (font, lines, spacing, color) in enumerate(groups):
         for line in lines:
             x = 96
@@ -132,7 +142,6 @@ def render_card(block, terms, font_path, index, total, destination):
                 x += font.getlength(token)
             y += spacing
         y += 36
-    draw.text((96, 1020), '词汇 · Vocabulary', font=small, fill='#ffd36b')
     image.save(destination)
 
 
@@ -189,7 +198,7 @@ async def generate_video(blocks, terms, config, output, cache, podcast_id, font_
 
 def main():
     parser = argparse.ArgumentParser(description='Generate a Chinese-only narrated study video')
-    parser.add_argument('folder', type=Path)
+    parser.add_argument('folder', type=Path, help='Transcript folder, or a premade .txt with Chinese, pinyin, and English sections')
     parser.add_argument('--config', type=Path)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--cache', type=Path, default=Path('.podcast-cache'))
@@ -201,12 +210,22 @@ def main():
     try:
         base = args.config or Path('podcast.toml')
         paths = [base] if args.config or base.exists() else []
-        override = args.folder / 'podcast.toml'
+        input_path = args.folder.resolve()
+        is_premade = input_path.is_file()
+        override = (input_path.parent if is_premade else input_path) / 'podcast.toml'
         if override.exists() and override.resolve() != base.resolve():
             paths.append(override)
         config = load_config(paths)
-        blocks = read_blocks(args.folder, config, args.pinyin)
-        terms = [term for term, _ in read_vocabulary(args.folder / config['inputs']['vocabulary'])]
+        if is_premade:
+            if args.pinyin:
+                raise ValueError('--pinyin is only used with transcript folders; premade files include pinyin')
+            blocks = read_premade_blocks(input_path)
+            terms = []
+            podcast_id = input_path.stem
+        else:
+            blocks = read_blocks(input_path, config, args.pinyin)
+            terms = [term for term, _ in read_vocabulary(input_path / config['inputs']['vocabulary'])]
+            podcast_id = input_path.name
         font = find_font(args.font)
         if not shutil.which('ffmpeg'):
             raise ValueError('FFmpeg is required (macOS: brew install ffmpeg).')
@@ -215,7 +234,7 @@ def main():
                 layout(block, font)
             except ValueError as error:
                 raise ValueError(f'Block {index}: {error}') from error
-        output = args.output or Path('outputs') / args.folder.resolve().name
+        output = args.output or Path('outputs') / podcast_id
         if args.preview:
             blocks = blocks[:2]
             output /= 'video-preview'
@@ -223,7 +242,7 @@ def main():
         print(f'Font: {font}\nOutput: {output}')
         if not args.dry_run:
             result = asyncio.run(generate_video(blocks, terms, config, output, args.cache,
-                                                args.folder.resolve().name, font))
+                                                podcast_id, font))
             print(f'Finished: {result}')
     except (OSError, ValueError, RuntimeError, ImportError, re.error) as error:
         parser.exit(1, f'Error: {error}\n')

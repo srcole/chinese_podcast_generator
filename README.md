@@ -111,6 +111,7 @@ pip install -e '.[video]'
 python -m podcast_generator.video inputs/places_liverpool --dry-run
 python -m podcast_generator.video inputs/places_liverpool --preview
 python -m podcast_generator.video inputs/places_liverpool
+python -m podcast_generator.video inputs/premade_podcasts/20261208_1_guandan.txt
 ```
 
 The installed `chinese-podcast-video` command accepts the same arguments.
@@ -146,6 +147,12 @@ command. Audio section order and configured speed are ignored for videos. Normal
 Chinese speech already in the cache is reused. Screen boundaries come from each
 recording's decoded duration, padded by less than one frame (40 ms), so audio and
 video remain aligned without accumulating timing drift.
+
+Premade `.txt` scripts are also supported directly when they contain three
+blank-line-separated sections in Chinese, pinyin, and English order, with one
+matching line per section. Each Chinese line is spoken by itself, and its screen
+shows only the Chinese, pinyin, and English lines. The output name is based on the
+script filename.
 
 Outputs are `<topic-key>_video.mp4` and `video_manifest.json`, containing paragraph
 timings, voice, rate, and font. Preview renders the first two blocks in a separate

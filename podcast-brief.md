@@ -137,6 +137,13 @@ Amendments, then the defaults below. If amendments conflict, use the later entry
 > Follow podcast-brief.md, but aim for 10 minutes of Chinese narration and cover
 > China and business only.
 
+> Follow podcast-brief.md, 15 minute podcast about news from China in the last week.
+> Follow podcast-brief.md, 15 minute podcast about USA tech news in the last week.
+> Follow podcast-brief.md, 15 minute podcast about USA business (non-tech) news in the last week.
+> Follow podcast-brief.md, 15 minute podcast about USA news, not tech or business in the last week.
+> Follow podcast-brief.md, 15 minute podcast about neuroscience news from the last week.
+> Follow podcast-brief.md, 15 minute podcast about AI news from the last week.
+
 > Use podcast-brief.md to write a deep dive on Nintendo's history, focusing on
 > its major turning points and how its business changed.
 
